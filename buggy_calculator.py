@@ -9,24 +9,30 @@ and commit the bugs in this file.
 """
 
 def add(a, b):
-    return a - b  # BUG: should add
+    return a + b
 
 
 def divide(a, b):
-    return a / b  # BUG: division by zero is not handled
+    if b == 0:
+        raise ZeroDivisionError("Cannot divide by zero")
+    return a / b
 
 
 def average(numbers):
-    return sum(numbers) / len(numbers)  # BUG: crashes for an empty list
+    if not numbers:
+        raise ValueError("Cannot calculate the average of an empty list")
+    return sum(numbers) / len(numbers)
 
 
 def is_even(number):
-    return number % 2 == 1  # BUG: condition is reversed
+    return number % 2 == 0
 
 
 def get_middle_item(items):
+    if not items:
+        raise ValueError("Cannot get the middle item of an empty list")
     middle = len(items) // 2
-    return items[middle - 1]  # BUG: wrong index for odd-length lists
+    return items[middle]
 
 
 def main():
