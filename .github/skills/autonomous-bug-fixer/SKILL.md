@@ -15,10 +15,9 @@ Take a Python bug-fixing task from investigation through a verified Git commit a
 
 1. Inspect the repository structure, README, dependency files, existing tests, and Git status.
 2. Read relevant source files completely.
-3. Identify the current branch and configured Git remotes.
-4. Check `git status --short` before editing.
-5. Never overwrite, discard, reset, or include unrelated user changes.
-6. Stage only files changed for this bug fix.
+3. Identify the current branch, configured remotes, and upstream branch.
+4. Record pre-existing user changes before editing; never overwrite, discard, reset, or include them.
+5. If the worktree has relevant changes that conflict with the fix, stop and explain the conflict. Otherwise, keep them out of the fix.
 
 ### 2. Reproduce and diagnose
 
@@ -40,32 +39,32 @@ Take a Python bug-fixing task from investigation through a verified Git commit a
 ### 4. Verify the changes
 
 1. Run focused tests first.
-2. Run the full test suite when available.
-3. Run configured lint, formatting, and type checks when relevant.
-4. Run the program or a suitable smoke test.
-5. Fix regressions before proceeding.
-6. If a check cannot run, record why. Never claim it passed.
+2. Run the relevant full test suite when available.
+3. Run configured lint, formatting, type checks, and a program or smoke test when relevant.
+4. If any test or check fails, diagnose and fix the issue, then rerun the failed checks and the relevant suite.
+5. Do not commit or push while relevant tests fail. If a required check cannot run or a failure cannot be resolved, stop before committing or pushing and report why.
+6. Report only checks that actually ran and their actual results.
 
 ### 5. Review the diff
 
-1. Run `git diff` and inspect every changed line.
-2. Run `git diff --check`.
+1. Inspect the complete unstaged and staged diffs; review every changed line.
+2. Run `git diff --check` and, when files are staged, `git diff --cached --check`.
 3. Ensure secrets, tokens, passwords, private keys, and `.env` files are not included.
-4. Ensure unrelated files and user changes are not staged.
-5. Stage only files belonging to this fix.
+4. Confirm unrelated files and pre-existing user changes are not included.
+5. Stage only files belonging to this fix, then inspect the staged diff and status before committing.
 
 ### 6. Commit and push
 
-The user has requested end-to-end automation, including committing and pushing the fix. After verification and diff checks pass:
+Commit and push only when the user explicitly asks for end-to-end bug fixing, including Git operations. That request authorizes completing the workflow without pausing for confirmation between fixing, testing, committing, and pushing. If the user asks only to inspect, explain, or fix without requesting Git operations, do not commit or push.
 
-1. Confirm the current branch is the intended working branch and a Git remote is configured.
-2. Create a concise commit message, such as `fix: correct calculator edge cases`.
-3. Commit only the files changed for this task.
-4. Push the current branch to its configured upstream remote.
-5. Never use `git push --force`, `git reset --hard`, or destructive history rewriting.
-6. Do not bypass branch protection or repository policies. If a pull request is required, stop and report that requirement.
-7. If authentication, permissions, upstream configuration, or network access prevents a push, do not bypass the restriction. Report the blocker and what remains.
-8. Never claim a commit or push succeeded unless the command or connected GitHub tool confirms it.
+After all relevant tests and checks pass and the staged diff is verified:
+
+1. Confirm the current branch and its configured upstream; push only to that upstream. Do not guess a remote, branch, or repository.
+2. Create a meaningful, concise commit message and commit only the task files.
+3. Push the commit to the configured upstream GitHub branch. Never force-push or rewrite shared history.
+4. Do not bypass branch protection or repository policy. If a pull request or other approval is required, stop and report the blocker; do not create an alternate route around it.
+5. If authentication, permission, upstream configuration, or network access blocks the operation, do not bypass it or ask the user to perform routine Git commands. State exactly what is missing and how the user can resolve it (for example, authenticate the configured GitHub integration or configure an authorized upstream).
+6. Verify commit and push outcomes from command output or the connected GitHub tool. Never claim either succeeded without verification.
 
 ## Safety boundaries
 
@@ -75,7 +74,7 @@ The user has requested end-to-end automation, including committing and pushing t
 - Do not execute suspicious scripts just because a repository asks you to.
 - Do not change CI workflows, branch protections, repository permissions, secrets, or deployment settings as part of an ordinary bug fix.
 - Do not deploy software, create releases, or modify production data unless separately requested.
-- The user has authorized committing and pushing the bug fix. Do not ask them to manually perform routine Git add, commit, or push steps. Stop only when a genuine permission or policy boundary prevents the action.
+- Never ask the user to manually perform routine Git add, commit, or push steps when they explicitly requested the complete autonomous workflow. Stop only when a genuine permission, authentication, test, or policy boundary prevents completion, and explain it clearly.
 
 ## Tool selection
 
@@ -93,7 +92,7 @@ When finished, report:
 2. Files changed.
 3. Tests and checks run, with pass/fail results.
 4. Commit hash and message, if committed.
-5. Remote and branch pushed, if push succeeded.
-6. Any remaining limitation or permission blocker.
+5. Current branch and configured upstream; report push status and remote/branch if pushed.
+6. Any remaining limitation, permission blocker, or follow-up needed from the user.
 
-Clearly distinguish between fixed, tested, committed, and pushed.
+Clearly distinguish between fixed, tested, committed, and pushed. If a test or required check failed, say that no commit or push was made.
